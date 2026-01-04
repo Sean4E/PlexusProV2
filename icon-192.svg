@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00f0ff"/>
+      <stop offset="100%" style="stop-color:#3366ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="32" fill="#0a0a0f"/>
+  <g stroke="url(#g1)" stroke-width="3" opacity="0.6">
+    <line x1="96" y1="36" x2="150" y2="72"/>
+    <line x1="96" y1="36" x2="42" y2="72"/>
+    <line x1="96" y1="36" x2="96" y2="96"/>
+    <line x1="150" y1="72" x2="132" y2="132"/>
+    <line x1="150" y1="72" x2="96" y2="96"/>
+    <line x1="42" y1="72" x2="60" y2="132"/>
+    <line x1="42" y1="72" x2="96" y2="96"/>
+    <line x1="96" y1="96" x2="132" y2="132"/>
+    <line x1="96" y1="96" x2="60" y2="132"/>
+    <line x1="96" y1="96" x2="96" y2="156"/>
+    <line x1="132" y1="132" x2="96" y2="156"/>
+    <line x1="60" y1="132" x2="96" y2="156"/>
+  </g>
+  <g fill="url(#g1)">
+    <circle cx="96" cy="36" r="12"/>
+    <circle cx="150" cy="72" r="10"/>
+    <circle cx="42" cy="72" r="10"/>
+    <circle cx="96" cy="96" r="14"/>
+    <circle cx="132" cy="132" r="9"/>
+    <circle cx="60" cy="132" r="9"/>
+    <circle cx="96" cy="156" r="11"/>
+  </g>
+</svg>

@@ -1065,26 +1065,14 @@ def reset_morph_init():
 
 class WebSocketServer:
     """Bidirectional WebSocket server for web ↔ Blender sync"""
-    
-    _instance = None
-    
-    def __new__(cls):
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-            cls._instance._initialized = False
-        return cls._instance
-    
+
     def __init__(self):
-        if self._initialized:
-            return
-        
         self.server_socket = None
         self.clients = []
         self.running = False
         self.thread = None
         self.message_queue = queue.Queue()
         self.port = 8765
-        self._initialized = True
         self._suppress_send = False
         self.is_running = False
     
@@ -1145,25 +1133,28 @@ class WebSocketServer:
     
     def _handle_handshake(self, client_socket):
         try:
+            print("[PlexusPro WS] New connection attempt...")
             data = client_socket.recv(4096).decode()
             if 'Upgrade: websocket' not in data:
+                print("[PlexusPro WS] Not a WebSocket request, closing")
                 client_socket.close()
                 return
-            
+
             key = None
             for line in data.split('\r\n'):
                 if line.startswith('Sec-WebSocket-Key:'):
                     key = line.split(':')[1].strip()
                     break
-            
+
             if not key:
+                print("[PlexusPro WS] No Sec-WebSocket-Key found, closing")
                 client_socket.close()
                 return
-            
+
             accept_key = base64.b64encode(
                 hashlib.sha1((key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode()).digest()
             ).decode()
-            
+
             response = (
                 'HTTP/1.1 101 Switching Protocols\r\n'
                 'Upgrade: websocket\r\n'
@@ -1171,33 +1162,42 @@ class WebSocketServer:
                 f'Sec-WebSocket-Accept: {accept_key}\r\n\r\n'
             )
             client_socket.send(response.encode())
-            
+
             self.clients.append((client_socket, 'web'))
+            print(f"[PlexusPro WS] Client connected! Total clients: {len(self.clients)}")
             threading.Thread(target=self._client_loop, args=(client_socket,), daemon=True).start()
-            
+
             # Send current state to new client
+            print("[PlexusPro WS] Sending full state to new client...")
             self.send_full_state()
-            
+            print("[PlexusPro WS] Full state sent!")
+
         except Exception as e:
+            print(f"[PlexusPro WS] Handshake error: {e}")
             try:
                 client_socket.close()
             except:
                 pass
     
     def _client_loop(self, client_socket):
+        print("[PlexusPro WS] Client loop started")
         while self.running:
             try:
                 data = client_socket.recv(4096)
                 if not data:
+                    print("[PlexusPro WS] No data received, client disconnected")
                     break
-                
+
                 message = self._decode_ws_frame(data)
                 if message:
+                    print(f"[PlexusPro WS] Received message: {message[:100]}...")
                     self.message_queue.put(message)
-                    
-            except:
+
+            except Exception as e:
+                print(f"[PlexusPro WS] Client loop error: {e}")
                 break
-        
+
+        print(f"[PlexusPro WS] Client disconnected. Remaining: {len(self.clients) - 1}")
         self.clients = [(c, t) for c, t in self.clients if c != client_socket]
         try:
             client_socket.close()
@@ -1425,8 +1425,14 @@ class WebSocketServer:
                     self.clients.remove((client, client_type))
 
 
+_ws_server_instance = None
+
 def get_server():
-    return WebSocketServer()
+    """Get or create the WebSocket server instance"""
+    global _ws_server_instance
+    if _ws_server_instance is None:
+        _ws_server_instance = WebSocketServer()
+    return _ws_server_instance
 
 
 # ============================================================================

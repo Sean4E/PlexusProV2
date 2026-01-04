@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Plexus Pro | Particle Network Generator | 4E Virtual Design</title>
+    <meta name="description" content="The most advanced particle network generator for Blender and Web.">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+    </script>
+    
+    <style>
+        :root {
+            --bg-deep: #020408;
+            --bg-surface: #080c14;
+            --accent-cyan: #00f0ff;
+            --accent-magenta: #ff00aa;
+            --accent-purple: #8b5cf6;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.4);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        /* Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .page-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        nav.scrolled {
+            background: rgba(2, 4, 8, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo-icon svg { width: 20px; height: 20px; }
+        .logo-text { font-weight: 700; font-size: 1.1rem; }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-links a:hover { color: var(--accent-cyan); }
+        
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            border: none;
+        }
+        
+        .btn svg { width: 18px; height: 18px; }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), #3b82f6);
+            color: var(--bg-deep);
+            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(0, 240, 255, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent-cyan);
+        }
+        
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6rem 1.5rem 4rem;
+            position: relative;
+        }
+        
+        .hero-gradient {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0, 240, 255, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255, 0, 170, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            max-width: 1300px;
+            width: 100%;
+        }
+        
+        .hero-content { position: relative; z-index: 10; }
+        
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .hero-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .hero-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 1.25rem;
+        }
+        
+        .hero-title .highlight {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.1rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 480px;
+        }
+        
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--glass-border);
+        }
+        
+        .hero-stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+        
+        .hero-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        /* Hero Demo */
+        .hero-demo-container {
+            position: relative;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            overflow: hidden;
+            aspect-ratio: 1;
+        }
+        
+        #hero-demo-canvas { width: 100%; height: 100%; display: block; }
+        
+        .hero-demo-label {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            padding: 0.4rem 0.8rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+        }
+        
+        .hero-demo-controls {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+        
+        .shape-btn {
+            padding: 0.4rem 0.9rem;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .shape-btn:hover, .shape-btn.active {
+            background: var(--accent-cyan);
+            color: var(--bg-deep);
+            border-color: var(--accent-cyan);
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+        
+        .scroll-indicator svg { animation: bounce 2s infinite; }
+        
+        /* Sections */
+        section {
+            padding: 6rem 1.5rem;
+            position: relative;
+        }
+        
+        .section-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        
+        .section-label {
+            display: inline-block;
+            padding: 0.35rem 0.9rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        
+        .section-title {
+            font-size: clamp(1.75rem, 4vw, 2.75rem);
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+        
+        .section-subtitle {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 550px;
+            margin: 0 auto;
+        }
+        
+        /* Features */
+        .features-section {
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 240, 255, 0.015) 50%, transparent 100%);
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+        
+        .feature-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-4px);
+        }
+        
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(139, 92, 246, 0.15));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+        
+        .feature-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+        
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        
+        /* Morph Demo */
+        .morph-section { background: var(--bg-surface); }
+        
+        .morph-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        
+        .morph-canvas-wrap {
+            position: relative;
+            background: var(--bg-deep);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            overflow: hidden;
+            aspect-ratio: 1;
+        }
+        
+        #morph-demo-canvas { width: 100%; height: 100%; display: block; }
+        
+        .morph-controls {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            right: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .morph-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .morph-row label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            min-width: 50px;
+        }
+        
+        .morph-shapes {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+        
+        .morph-slider-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .morph-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            outline: none;
+        }
+        
+        .morph-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .morph-value {
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+            min-width: 35px;
+            text-align: right;
+            font-family: monospace;
+        }
+        
+        .morph-content h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+        
+        .morph-content > p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+        
+        .morph-features {
+            list-style: none;
+        }
+        
+        .morph-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+        
+        .morph-features .icon {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(139, 92, 246, 0.2));
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+        
+        /* Custom Edit Demo */
+        .custom-edit-section {
+            background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-surface) 100%);
+        }
+        
+        .custom-edit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        
+        .custom-edit-canvas-wrap {
+            position: relative;
+            background: var(--bg-deep);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            overflow: hidden;
+            aspect-ratio: 1;
+            cursor: move;
+        }
+        
+        .custom-edit-canvas-wrap:active { cursor: grabbing; }
+        
+        #custom-edit-canvas { width: 100%; height: 100%; display: block; }
+        
+        .custom-edit-controls {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            right: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+        
+        .custom-edit-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .custom-edit-row label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            min-width: 55px;
+        }
+        
+        .capture-btns {
+            display: flex;
+            gap: 0.35rem;
+            flex: 1;
+        }
+        
+        .capture-btn {
+            flex: 1;
+            padding: 0.4rem 0.6rem;
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 6px;
+            color: var(--accent-cyan);
+            font-size: 0.7rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .capture-btn:hover {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: var(--accent-cyan);
+        }
+        
+        .capture-btn.captured {
+            background: rgba(0, 240, 255, 0.25);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+        }
+        
+        .custom-status {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 0.3rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+        }
+        
+        .custom-status.ready { color: var(--accent-cyan); }
+        
+        .edit-hint {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            right: 1rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--accent-magenta);
+            background: rgba(255, 0, 170, 0.1);
+            padding: 0.4rem 0.6rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 0, 170, 0.3);
+            pointer-events: none;
+        }
+        
+        .custom-edit-content h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+        
+        .custom-edit-content > p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+        
+        @media (max-width: 900px) {
+            .custom-edit-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .custom-edit-canvas-wrap { max-width: 500px; margin: 0 auto; }
+        }
+        
+        /* Workflow */
+        .workflow-section {
+            background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-deep) 100%);
+        }
+        
+        .workflow-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            position: relative;
+        }
+        
+        .workflow-steps::before {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: 12.5%;
+            right: 12.5%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-magenta), var(--accent-cyan));
+        }
+        
+        .workflow-step {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .step-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--bg-deep);
+            border: 2px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin: 0 auto 1.25rem;
+            transition: all 0.3s ease;
+        }
+        
+        .workflow-step:hover .step-icon {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.3);
+        }
+        
+        .step-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+        }
+        
+        .step-desc {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        
+        /* Comparison */
+        .comparison-section { background: var(--bg-deep); }
+        
+        .comparison-table-wrapper {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            overflow-x: auto;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            min-width: 500px;
+            border-collapse: collapse;
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 0.9rem;
+        }
+        
+        .comparison-table th {
+            background: rgba(0, 0, 0, 0.3);
+            font-weight: 600;
+        }
+        
+        .comparison-table th.highlight {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(139, 92, 246, 0.1));
+            color: var(--accent-cyan);
+        }
+        
+        .comparison-table tr:last-child td { border-bottom: none; }
+        .comparison-table .check { color: var(--accent-cyan); }
+        .comparison-table .x { color: var(--text-muted); }
+        .comparison-table .partial { color: #fbbf24; }
+        
+        /* CTA */
+        .cta-section {
+            background: radial-gradient(ellipse 80% 50% at 50% 100%, rgba(0, 240, 255, 0.08) 0%, transparent 50%), var(--bg-deep);
+            text-align: center;
+            padding: 8rem 1.5rem;
+        }
+        
+        .cta-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .cta-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        /* Footer */
+        footer {
+            padding: 3rem 1.5rem;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+        }
+        
+        .footer-brand {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-tagline {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        
+        .footer-tagline span { color: var(--accent-cyan); }
+        
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.3); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(6px); }
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-grid, .morph-grid { grid-template-columns: 1fr; gap: 3rem; }
+            .hero-demo-container { order: -1; max-width: 500px; margin: 0 auto; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .workflow-steps { grid-template-columns: repeat(2, 1fr); }
+            .workflow-steps::before { display: none; }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            section { padding: 4rem 1rem; }
+            .hero { padding: 5rem 1rem 3rem; }
+            .hero-cta { flex-direction: column; }
+            .hero-stats { flex-direction: column; gap: 1rem; }
+            .features-grid, .workflow-steps { grid-template-columns: 1fr; }
+            .cta-buttons { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+    
+    <div class="page-content">
+        <!-- Nav -->
+        <nav id="nav">
+            <div class="nav-inner">
+                <a href="#" class="logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <circle cx="12" cy="12" r="2"/><circle cx="6" cy="6" r="1.5"/><circle cx="18" cy="6" r="1.5"/>
+                            <circle cx="6" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/>
+                            <line x1="7.5" y1="7.5" x2="10" y2="10"/><line x1="14" y1="10" x2="16.5" y2="7.5"/>
+                            <line x1="10" y1="14" x2="7.5" y2="16.5"/><line x1="14" y1="14" x2="16.5" y2="16.5"/>
+                        </svg>
+                    </div>
+                    <span class="logo-text">Plexus Pro</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#morph">Morphing</a></li>
+                    <li><a href="#custom-edit">Custom Edit</a></li>
+                    <li><a href="#workflow">Workflow</a></li>
+                    <li><a href="#comparison">Compare</a></li>
+                </ul>
+                <a href="#cta" class="btn btn-primary">Get Plexus Pro</a>
+            </div>
+        </nav>
+
+        <!-- Hero -->
+        <section class="hero">
+            <div class="hero-gradient"></div>
+            <div class="hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge"><span>v2.5 — Shape Morphing + Animation Layers</span></div>
+                    <h1 class="hero-title"><span class="highlight">Particle Networks</span><br>Reimagined</h1>
+                    <p class="hero-subtitle">The most advanced particle network generator for Blender and Web. Create stunning motion graphics with real-time sync.</p>
+                    <div class="hero-cta">
+                        <a href="#cta" class="btn btn-primary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            Download Free
+                        </a>
+                        <a href="#morph" class="btn btn-secondary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg>
+                            See it in Action
+                        </a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="hero-stat"><div class="hero-stat-value">10+</div><div class="hero-stat-label">Shape Presets</div></div>
+                        <div class="hero-stat"><div class="hero-stat-value">∞</div><div class="hero-stat-label">Animation Layers</div></div>
+                        <div class="hero-stat"><div class="hero-stat-value">Free</div><div class="hero-stat-label">Forever</div></div>
+                    </div>
+                </div>
+                <div class="hero-demo">
+                    <div class="hero-demo-container">
+                        <canvas id="hero-demo-canvas"></canvas>
+                        <div class="hero-demo-label">Interactive Demo</div>
+                        <div class="hero-demo-controls">
+                            <button class="shape-btn active" data-shape="cube">Cube</button>
+                            <button class="shape-btn" data-shape="sphere">Sphere</button>
+                            <button class="shape-btn" data-shape="torus">Torus</button>
+                            <button class="shape-btn" data-shape="grid">Grid</button>
+                            <button class="shape-btn" data-shape="spiral">Spiral</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-indicator">
+                <span>Scroll to explore</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="features-section" id="features">
+            <div class="section-inner">
+                <div class="section-header reveal">
+                    <span class="section-label">✦ Features</span>
+                    <h2 class="section-title">Professional Tools, Zero Cost</h2>
+                    <p class="section-subtitle">Everything you need to create stunning particle networks.</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card reveal"><div class="feature-icon">🔄</div><h3 class="feature-title">Shape Morphing</h3><p class="feature-desc">Transform between 10+ shapes with smooth easing and ping-pong animation.</p></div>
+                    <div class="feature-card reveal"><div class="feature-icon">📊</div><h3 class="feature-title">Animation Layers</h3><p class="feature-desc">Stack multiple presets with independent timing, speed, and loop modes.</p></div>
+                    <div class="feature-card reveal"><div class="feature-icon">⏱️</div><h3 class="feature-title">Visual Keyframes</h3><p class="feature-desc">Professional timeline with diamond markers and real-time preview.</p></div>
+                    <div class="feature-card reveal"><div class="feature-icon">🔗</div><h3 class="feature-title">Blender Sync</h3><p class="feature-desc">Bidirectional real-time sync. Design on web, render in Blender.</p></div>
+                    <div class="feature-card reveal"><div class="feature-icon">🎨</div><h3 class="feature-title">Line Gradients</h3><p class="feature-desc">3 gradient modes: linear flow, distance-based, or random coloring.</p></div>
+                    <div class="feature-card reveal"><div class="feature-icon">📹</div><h3 class="feature-title">Video Export</h3><p class="feature-desc">Record directly to WebM or export frame sequences for editing.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Morph Demo -->
+        <section class="morph-section" id="morph">
+            <div class="section-inner">
+                <div class="morph-grid">
+                    <div class="morph-canvas-wrap reveal">
+                        <canvas id="morph-demo-canvas"></canvas>
+                        <div class="morph-controls">
+                            <div class="morph-row">
+                                <label>From</label>
+                                <div class="morph-shapes" id="from-shapes">
+                                    <button class="shape-btn active" data-shape="cube">Cube</button>
+                                    <button class="shape-btn" data-shape="sphere">Sphere</button>
+                                    <button class="shape-btn" data-shape="grid">Grid</button>
+                                    <button class="shape-btn" data-shape="torus">Torus</button>
+                                </div>
+                            </div>
+                            <div class="morph-row">
+                                <label>To</label>
+                                <div class="morph-shapes" id="to-shapes">
+                                    <button class="shape-btn" data-shape="cube">Cube</button>
+                                    <button class="shape-btn active" data-shape="sphere">Sphere</button>
+                                    <button class="shape-btn" data-shape="grid">Grid</button>
+                                    <button class="shape-btn" data-shape="spiral">Spiral</button>
+                                </div>
+                            </div>
+                            <div class="morph-row">
+                                <label>Progress</label>
+                                <div class="morph-slider-wrap">
+                                    <input type="range" class="morph-slider" id="morph-slider" min="0" max="100" value="0">
+                                    <span class="morph-value" id="morph-value">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="morph-content reveal">
+                        <span class="section-label">✦ Shape Morphing</span>
+                        <h3>Seamless Transformations</h3>
+                        <p>Morph between any two shapes with customizable easing. Drag the slider or let it auto-animate.</p>
+                        <ul class="morph-features">
+                            <li><span class="icon">🎯</span>10+ geometric shapes including Cube, Sphere, Torus, Spiral, Grid</li>
+                            <li><span class="icon">✏️</span><strong>Custom Shapes:</strong> Edit points in Edit Mode, capture as Start/End shapes</li>
+                            <li><span class="icon">📈</span>6 easing curves: Linear, Ease In/Out, Cubic, Elastic, Bounce</li>
+                            <li><span class="icon">🔁</span>Ping-pong mode for seamless back-and-forth animation</li>
+                            <li><span class="icon">⚡</span>Lines stay connected throughout the morph transition</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Custom Edit Demo -->
+        <section class="custom-edit-section" id="custom-edit">
+            <div class="section-inner">
+                <div class="custom-edit-grid">
+                    <div class="custom-edit-content reveal">
+                        <span class="section-label">✦ Custom Shape Editing</span>
+                        <h3>Create Your Own Shapes</h3>
+                        <p>Drag individual points to sculpt unique formations, then morph between your custom creations.</p>
+                        <ul class="morph-features">
+                            <li><span class="icon">🖱️</span><strong>Drag to Rotate:</strong> Orbit around the plexus with your mouse</li>
+                            <li><span class="icon">✋</span><strong>Ctrl+Click:</strong> Move any point to reshape the plexus in real-time</li>
+                            <li><span class="icon">📸</span><strong>Capture Shapes:</strong> Save your creation as Start or End morph targets</li>
+                            <li><span class="icon">🔄</span><strong>Morph Between:</strong> Smoothly animate between your custom shapes</li>
+                            <li><span class="icon">🔗</span><strong>Connected Lines:</strong> Lines follow points as you sculpt</li>
+                        </ul>
+                    </div>
+                    <div class="custom-edit-canvas-wrap reveal">
+                        <canvas id="custom-edit-canvas"></canvas>
+                        <div class="edit-hint">🖱️ Drag to rotate • Ctrl+click to move points</div>
+                        <div class="custom-edit-controls">
+                            <div class="custom-edit-row">
+                                <label>Capture</label>
+                                <div class="capture-btns">
+                                    <button class="capture-btn" id="capture-start">📸 Start Shape</button>
+                                    <button class="capture-btn" id="capture-end">📸 End Shape</button>
+                                </div>
+                            </div>
+                            <div class="custom-edit-row">
+                                <label>Morph</label>
+                                <div class="morph-slider-wrap">
+                                    <input type="range" class="morph-slider" id="custom-morph-slider" min="0" max="100" value="0">
+                                    <span class="morph-value" id="custom-morph-value">0%</span>
+                                </div>
+                            </div>
+                            <div class="custom-status" id="custom-status">Drag points to create a shape, then capture it</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workflow -->
+        <section class="workflow-section" id="workflow">
+            <div class="section-inner">
+                <div class="section-header reveal">
+                    <span class="section-label">✦ Workflow</span>
+                    <h2 class="section-title">From Idea to Render in Minutes</h2>
+                </div>
+                <div class="workflow-steps">
+                    <div class="workflow-step reveal"><div class="step-icon">🎲</div><h4 class="step-title">Generate</h4><p class="step-desc">Choose a shape and distribution</p></div>
+                    <div class="workflow-step reveal"><div class="step-icon">🎨</div><h4 class="step-title">Style</h4><p class="step-desc">Customize points, lines, colors</p></div>
+                    <div class="workflow-step reveal"><div class="step-icon">✨</div><h4 class="step-title">Animate</h4><p class="step-desc">Add layers, keyframes, morphing</p></div>
+                    <div class="workflow-step reveal"><div class="step-icon">📤</div><h4 class="step-title">Export</h4><p class="step-desc">Record video or sync to Blender</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparison -->
+        <section class="comparison-section" id="comparison">
+            <div class="section-inner">
+                <div class="section-header reveal">
+                    <span class="section-label">✦ Comparison</span>
+                    <h2 class="section-title">How We Stack Up</h2>
+                </div>
+                <div class="comparison-table-wrapper reveal">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr><th>Feature</th><th class="highlight">Plexus Pro</th><th>Trapcode</th><th>Stardust</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Visual Keyframe Timeline</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+                            <tr><td>Shape Morphing</td><td class="check">✓</td><td class="x">✗</td><td class="partial">Partial</td></tr>
+                            <tr><td>Animation Layer System</td><td class="check">✓</td><td class="x">✗</td><td class="partial">Partial</td></tr>
+                            <tr><td>Blender Integration</td><td class="check">✓</td><td class="x">✗</td><td class="x">✗</td></tr>
+                            <tr><td>Web-Based Editor</td><td class="check">✓</td><td class="x">✗</td><td class="x">✗</td></tr>
+                            <tr><td>Price</td><td style="color: var(--accent-cyan); font-weight: 600;">Free</td><td>$599</td><td>$249</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="cta-section" id="cta">
+            <h2 class="cta-title reveal">Ready to Create?</h2>
+            <p class="cta-subtitle reveal">Download Plexus Pro and start building stunning particle networks today.</p>
+            <div class="cta-buttons reveal">
+                <a href="#" class="btn btn-primary" style="padding: 1rem 2rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Download Web App
+                </a>
+                <a href="#" class="btn btn-secondary" style="padding: 1rem 2rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                    </svg>
+                    Blender Addon
+                </a>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-brand">4E Virtual Design</div>
+            <p class="footer-tagline"><span>Enhancing Reality</span> ✦ <span>Amplifying Results</span></p>
+        </footer>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        
+        // ========================================
+        // SHAPE GENERATORS - Clean geometric shapes
+        // ========================================
+        
+        function generateShape(type, count, size = 2) {
+            const positions = [];
+            
+            switch(type) {
+                case 'cube': {
+                    // Points on cube edges and vertices for clean wireframe look
+                    const edgePoints = Math.floor(count / 12); // 12 edges
+                    const s = size;
+                    
+                    // 8 vertices
+                    const verts = [
+                        [-s,-s,-s], [s,-s,-s], [s,s,-s], [-s,s,-s],
+                        [-s,-s,s], [s,-s,s], [s,s,s], [-s,s,s]
+                    ];
+                    verts.forEach(v => positions.push(new THREE.Vector3(v[0], v[1], v[2])));
+                    
+                    // 12 edges - add points along each
+                    const edges = [
+                        [0,1],[1,2],[2,3],[3,0], // front
+                        [4,5],[5,6],[6,7],[7,4], // back
+                        [0,4],[1,5],[2,6],[3,7]  // connecting
+                    ];
+                    
+                    for (const [a, b] of edges) {
+                        for (let i = 1; i < edgePoints && positions.length < count; i++) {
+                            const t = i / edgePoints;
+                            positions.push(new THREE.Vector3(
+                                verts[a][0] + (verts[b][0] - verts[a][0]) * t,
+                                verts[a][1] + (verts[b][1] - verts[a][1]) * t,
+                                verts[a][2] + (verts[b][2] - verts[a][2]) * t
+                            ));
+                        }
+                    }
+                    break;
+                }
+                case 'sphere': {
+                    // Fibonacci sphere - perfectly even distribution
+                    const phi = Math.PI * (3 - Math.sqrt(5));
+                    for (let i = 0; i < count; i++) {
+                        const y = 1 - (i / (count - 1)) * 2;
+                        const r = Math.sqrt(1 - y * y);
+                        const theta = phi * i;
+                        positions.push(new THREE.Vector3(
+                            Math.cos(theta) * r * size,
+                            y * size,
+                            Math.sin(theta) * r * size
+                        ));
+                    }
+                    break;
+                }
+                case 'grid': {
+                    // Perfect 3D grid
+                    const g = Math.round(Math.cbrt(count));
+                    const step = (size * 2) / (g - 1);
+                    for (let z = 0; z < g; z++) {
+                        for (let y = 0; y < g; y++) {
+                            for (let x = 0; x < g; x++) {
+                                if (positions.length >= count) break;
+                                positions.push(new THREE.Vector3(
+                                    -size + x * step,
+                                    -size + y * step,
+                                    -size + z * step
+                                ));
+                            }
+                        }
+                    }
+                    break;
+                }
+                case 'torus': {
+                    // Even torus distribution
+                    const R = size * 0.9, r = size * 0.4;
+                    const rings = Math.ceil(Math.sqrt(count));
+                    const perRing = Math.ceil(count / rings);
+                    for (let i = 0; i < rings; i++) {
+                        const u = (i / rings) * Math.PI * 2;
+                        for (let j = 0; j < perRing && positions.length < count; j++) {
+                            const v = (j / perRing) * Math.PI * 2;
+                            positions.push(new THREE.Vector3(
+                                (R + r * Math.cos(v)) * Math.cos(u),
+                                r * Math.sin(v),
+                                (R + r * Math.cos(v)) * Math.sin(u)
+                            ));
+                        }
+                    }
+                    break;
+                }
+                case 'spiral': {
+                    // Double helix spiral
+                    const turns = 3;
+                    for (let i = 0; i < count; i++) {
+                        const t = i / (count - 1);
+                        const angle = t * Math.PI * 2 * turns;
+                        const radius = size * 0.6;
+                        const y = (t - 0.5) * size * 2.5;
+                        positions.push(new THREE.Vector3(
+                            Math.cos(angle) * radius,
+                            y,
+                            Math.sin(angle) * radius
+                        ));
+                    }
+                    break;
+                }
+            }
+            
+            // Pad with last position if needed
+            while (positions.length < count) {
+                positions.push(positions[positions.length - 1].clone());
+            }
+            
+            return positions.slice(0, count);
+        }
+        
+        // ========================================
+        // BACKGROUND PLEXUS - Subtle, smooth
+        // ========================================
+        
+        class BackgroundPlexus {
+            constructor() {
+                this.canvas = document.getElementById('bg-canvas');
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
+                this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
+                
+                this.count = innerWidth < 768 ? 30 : 50;
+                this.maxDist = 4.5;
+                this.mouse = { x: 0, y: 0 };
+                this.scroll = 0;
+                
+                this.init();
+            }
+            
+            init() {
+                this.renderer.setSize(innerWidth, innerHeight);
+                this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+                this.camera.position.z = 15;
+                
+                // Create points
+                const geo = new THREE.SphereGeometry(0.03, 6, 6);
+                const mat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+                
+                this.points = [];
+                this.basePos = [];
+                
+                for (let i = 0; i < this.count; i++) {
+                    const mesh = new THREE.Mesh(geo, mat);
+                    const pos = new THREE.Vector3(
+                        (Math.random() - 0.5) * 30,
+                        (Math.random() - 0.5) * 25,
+                        (Math.random() - 0.5) * 8
+                    );
+                    mesh.position.copy(pos);
+                    this.basePos.push(pos.clone());
+                    this.points.push(mesh);
+                    this.scene.add(mesh);
+                }
+                
+                // Create lines (pre-allocate, just update visibility)
+                const lineMat = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true });
+                this.lines = [];
+                
+                for (let i = 0; i < this.count; i++) {
+                    for (let j = i + 1; j < this.count; j++) {
+                        const lineGeo = new THREE.BufferGeometry();
+                        lineGeo.setAttribute('position', new THREE.Float32BufferAttribute([0,0,0,0,0,0], 3));
+                        const line = new THREE.Line(lineGeo, lineMat.clone());
+                        line.visible = false;
+                        line.userData = { i, j };
+                        this.lines.push(line);
+                        this.scene.add(line);
+                    }
+                }
+                
+                addEventListener('resize', () => {
+                    this.camera.aspect = innerWidth / innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(innerWidth, innerHeight);
+                });
+                
+                addEventListener('mousemove', e => {
+                    this.mouse.x = (e.clientX / innerWidth) * 2 - 1;
+                    this.mouse.y = -(e.clientY / innerHeight) * 2 + 1;
+                });
+                
+                addEventListener('scroll', () => { this.scroll = scrollY; }, { passive: true });
+                
+                this.animate();
+            }
+            
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                
+                const t = performance.now() * 0.0001;
+                
+                // Camera follows mouse
+                this.camera.position.x += (this.mouse.x * 2 - this.camera.position.x) * 0.02;
+                this.camera.position.y += (this.mouse.y - this.scroll * 0.003 - this.camera.position.y) * 0.02;
+                
+                // Move points
+                for (let i = 0; i < this.count; i++) {
+                    const p = this.points[i];
+                    const b = this.basePos[i];
+                    p.position.x = b.x + Math.sin(t * 3 + i) * 0.8;
+                    p.position.y = b.y + Math.cos(t * 2.5 + i * 0.5) * 0.6 - this.scroll * 0.003;
+                    p.position.z = b.z + Math.sin(t * 2 + i * 0.3) * 0.5;
+                }
+                
+                // Update lines
+                for (const line of this.lines) {
+                    const { i, j } = line.userData;
+                    const p1 = this.points[i].position;
+                    const p2 = this.points[j].position;
+                    const d = p1.distanceTo(p2);
+                    
+                    if (d < this.maxDist) {
+                        line.visible = true;
+                        line.material.opacity = 0.15 * (1 - d / this.maxDist);
+                        const pos = line.geometry.attributes.position.array;
+                        pos[0] = p1.x; pos[1] = p1.y; pos[2] = p1.z;
+                        pos[3] = p2.x; pos[4] = p2.y; pos[5] = p2.z;
+                        line.geometry.attributes.position.needsUpdate = true;
+                    } else {
+                        line.visible = false;
+                    }
+                }
+                
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+        
+        // ========================================
+        // SIMPLE ORBIT CONTROLS MIXIN
+        // ========================================
+        
+        function addOrbitControls(demo) {
+            demo.isOrbiting = false;
+            demo.orbitStart = { x: 0, y: 0 };
+            demo.spherical = { theta: 0, phi: Math.PI / 2 };
+            demo.radius = 8;
+            
+            demo.updateCameraPosition = function() {
+                const sinPhi = Math.sin(this.spherical.phi);
+                const cosPhi = Math.cos(this.spherical.phi);
+                const sinTheta = Math.sin(this.spherical.theta);
+                const cosTheta = Math.cos(this.spherical.theta);
+                
+                this.camera.position.x = this.radius * sinPhi * sinTheta;
+                this.camera.position.y = this.radius * cosPhi;
+                this.camera.position.z = this.radius * sinPhi * cosTheta;
+                this.camera.lookAt(0, 0, 0);
+            };
+            
+            demo.onOrbitStart = function(e) {
+                // Check if it's a ctrl+click (for edit mode) or regular click
+                if (this.checkEditClick && this.checkEditClick(e)) return;
+                
+                this.isOrbiting = true;
+                const pos = this.getClientPos(e);
+                this.orbitStart.x = pos.x;
+                this.orbitStart.y = pos.y;
+            };
+            
+            demo.onOrbitMove = function(e) {
+                if (!this.isOrbiting) return;
+                
+                const pos = this.getClientPos(e);
+                const deltaX = pos.x - this.orbitStart.x;
+                const deltaY = pos.y - this.orbitStart.y;
+                
+                this.spherical.theta -= deltaX * 0.01;
+                this.spherical.phi -= deltaY * 0.01;
+                
+                // Clamp phi to avoid flipping
+                this.spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, this.spherical.phi));
+                
+                this.orbitStart.x = pos.x;
+                this.orbitStart.y = pos.y;
+                
+                this.updateCameraPosition();
+            };
+            
+            demo.onOrbitEnd = function() {
+                this.isOrbiting = false;
+            };
+            
+            demo.getClientPos = function(e) {
+                if (e.touches && e.touches.length > 0) {
+                    return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+                return { x: e.clientX, y: e.clientY };
+            };
+            
+            demo.bindOrbitEvents = function() {
+                this.canvas.addEventListener('mousedown', e => this.onOrbitStart(e));
+                this.canvas.addEventListener('mousemove', e => this.onOrbitMove(e));
+                this.canvas.addEventListener('mouseup', () => this.onOrbitEnd());
+                this.canvas.addEventListener('mouseleave', () => this.onOrbitEnd());
+                
+                this.canvas.addEventListener('touchstart', e => {
+                    e.preventDefault();
+                    this.onOrbitStart(e);
+                }, { passive: false });
+                this.canvas.addEventListener('touchmove', e => {
+                    e.preventDefault();
+                    this.onOrbitMove(e);
+                }, { passive: false });
+                this.canvas.addEventListener('touchend', () => this.onOrbitEnd());
+            };
+            
+            // Initialize camera position
+            demo.updateCameraPosition();
+        }
+        
+        // ========================================
+        // HERO DEMO - Smooth morphing with orbit
+        // ========================================
+        
+        class HeroDemo {
+            constructor() {
+                this.canvas = document.getElementById('hero-demo-canvas');
+                if (!this.canvas) return;
+                
+                const rect = this.canvas.parentElement.getBoundingClientRect();
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
+                this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
+                
+                this.count = 50;
+                this.maxDist = 2;
+                this.positions = [];
+                this.targets = [];
+                this.morphProgress = 0;
+                
+                this.init(rect);
+            }
+            
+            init(rect) {
+                this.renderer.setSize(rect.width, rect.height);
+                this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+                
+                // Add orbit controls
+                addOrbitControls(this);
+                this.bindOrbitEvents();
+                
+                this.positions = generateShape('cube', this.count);
+                this.targets = this.positions.map(p => p.clone());
+                
+                const geo = new THREE.SphereGeometry(0.06, 12, 12);
+                const mat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+                this.meshes = this.positions.map(pos => {
+                    const m = new THREE.Mesh(geo, mat.clone());
+                    m.position.copy(pos);
+                    this.scene.add(m);
+                    return m;
+                });
+                
+                const lineMat = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.4 });
+                this.lineData = [];
+                
+                for (let i = 0; i < this.count; i++) {
+                    for (let j = i + 1; j < this.count; j++) {
+                        const lg = new THREE.BufferGeometry();
+                        lg.setAttribute('position', new THREE.Float32BufferAttribute([0,0,0,0,0,0], 3));
+                        const line = new THREE.Line(lg, lineMat.clone());
+                        line.visible = false;
+                        this.lineData.push({ line, i, j });
+                        this.scene.add(line);
+                    }
+                }
+                
+                document.querySelectorAll('.hero-demo-controls .shape-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.hero-demo-controls .shape-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.morphTo(btn.dataset.shape);
+                    });
+                });
+                
+                addEventListener('resize', () => {
+                    const r = this.canvas.parentElement.getBoundingClientRect();
+                    this.renderer.setSize(r.width, r.height);
+                });
+                
+                this.animate();
+            }
+            
+            morphTo(shape) {
+                this.targets = generateShape(shape, this.count);
+                this.morphProgress = 0;
+            }
+            
+            easeInOutCubic(t) {
+                return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            }
+            
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                
+                if (this.morphProgress < 1) {
+                    this.morphProgress += 0.02;
+                    const t = this.easeInOutCubic(Math.min(1, this.morphProgress));
+                    
+                    for (let i = 0; i < this.count; i++) {
+                        this.positions[i].lerp(this.targets[i], t * 0.1);
+                        this.meshes[i].position.copy(this.positions[i]);
+                    }
+                }
+                
+                const time = Date.now() * 0.002;
+                for (let i = 0; i < this.meshes.length; i++) {
+                    const scale = 0.8 + Math.sin(time + i * 0.2) * 0.3;
+                    this.meshes[i].scale.setScalar(scale);
+                }
+                
+                for (const { line, i, j } of this.lineData) {
+                    const p1 = this.positions[i];
+                    const p2 = this.positions[j];
+                    const dist = p1.distanceTo(p2);
+                    
+                    if (dist < this.maxDist) {
+                        line.visible = true;
+                        const pos = line.geometry.attributes.position.array;
+                        pos[0] = p1.x; pos[1] = p1.y; pos[2] = p1.z;
+                        pos[3] = p2.x; pos[4] = p2.y; pos[5] = p2.z;
+                        line.geometry.attributes.position.needsUpdate = true;
+                    } else {
+                        line.visible = false;
+                    }
+                }
+                
+                // Slow auto-rotate only when not orbiting
+                if (!this.isOrbiting) {
+                    this.spherical.theta += 0.002;
+                    this.updateCameraPosition();
+                }
+                
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+        
+        // ========================================
+        // MORPH DEMO - Interactive slider with orbit
+        // ========================================
+        
+        class MorphDemo {
+            constructor() {
+                this.canvas = document.getElementById('morph-demo-canvas');
+                if (!this.canvas) return;
+                
+                const rect = this.canvas.parentElement.getBoundingClientRect();
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
+                this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
+                
+                this.count = 50;
+                this.maxDist = 2;
+                this.fromShape = 'cube';
+                this.toShape = 'sphere';
+                this.progress = 0;
+                
+                this.init(rect);
+            }
+            
+            init(rect) {
+                this.renderer.setSize(rect.width, rect.height);
+                this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+                
+                // Add orbit controls
+                addOrbitControls(this);
+                this.bindOrbitEvents();
+                
+                this.fromPos = generateShape(this.fromShape, this.count);
+                this.toPos = generateShape(this.toShape, this.count);
+                this.positions = this.fromPos.map(p => p.clone());
+                
+                const geo = new THREE.SphereGeometry(0.06, 12, 12);
+                const mat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+                this.meshes = this.positions.map(pos => {
+                    const m = new THREE.Mesh(geo, mat.clone());
+                    m.position.copy(pos);
+                    this.scene.add(m);
+                    return m;
+                });
+                
+                const lineMat = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.4 });
+                this.lineData = [];
+                
+                for (let i = 0; i < this.count; i++) {
+                    for (let j = i + 1; j < this.count; j++) {
+                        const lg = new THREE.BufferGeometry();
+                        lg.setAttribute('position', new THREE.Float32BufferAttribute([0,0,0,0,0,0], 3));
+                        const line = new THREE.Line(lg, lineMat.clone());
+                        line.visible = false;
+                        this.lineData.push({ line, i, j });
+                        this.scene.add(line);
+                    }
+                }
+                
+                document.querySelectorAll('#from-shapes .shape-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('#from-shapes .shape-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.fromShape = btn.dataset.shape;
+                        this.fromPos = generateShape(this.fromShape, this.count);
+                        this.updatePositions();
+                    });
+                });
+                
+                document.querySelectorAll('#to-shapes .shape-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('#to-shapes .shape-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.toShape = btn.dataset.shape;
+                        this.toPos = generateShape(this.toShape, this.count);
+                        this.updatePositions();
+                    });
+                });
+                
+                const slider = document.getElementById('morph-slider');
+                const valueEl = document.getElementById('morph-value');
+                slider?.addEventListener('input', e => {
+                    this.progress = parseInt(e.target.value) / 100;
+                    valueEl.textContent = e.target.value + '%';
+                    this.updatePositions();
+                });
+                
+                addEventListener('resize', () => {
+                    const r = this.canvas.parentElement.getBoundingClientRect();
+                    this.renderer.setSize(r.width, r.height);
+                });
+                
+                this.updatePositions();
+                this.animate();
+            }
+            
+            updatePositions() {
+                for (let i = 0; i < this.count; i++) {
+                    this.positions[i].lerpVectors(this.fromPos[i], this.toPos[i], this.progress);
+                    this.meshes[i].position.copy(this.positions[i]);
+                }
+                this.updateLines();
+            }
+            
+            updateLines() {
+                for (const { line, i, j } of this.lineData) {
+                    const p1 = this.positions[i];
+                    const p2 = this.positions[j];
+                    const dist = p1.distanceTo(p2);
+                    
+                    if (dist < this.maxDist) {
+                        line.visible = true;
+                        const pos = line.geometry.attributes.position.array;
+                        pos[0] = p1.x; pos[1] = p1.y; pos[2] = p1.z;
+                        pos[3] = p2.x; pos[4] = p2.y; pos[5] = p2.z;
+                        line.geometry.attributes.position.needsUpdate = true;
+                    } else {
+                        line.visible = false;
+                    }
+                }
+            }
+            
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                
+                const time = Date.now() * 0.002;
+                for (let i = 0; i < this.meshes.length; i++) {
+                    const scale = 0.8 + Math.sin(time + i * 0.2) * 0.3;
+                    this.meshes[i].scale.setScalar(scale);
+                }
+                
+                // Slow auto-rotate only when not orbiting
+                if (!this.isOrbiting) {
+                    this.spherical.theta += 0.002;
+                    this.updateCameraPosition();
+                }
+                
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+        
+        // ========================================
+        // CUSTOM EDIT DEMO - Ctrl+click to edit, drag to orbit
+        // ========================================
+        
+        class CustomEditDemo {
+            constructor() {
+                this.canvas = document.getElementById('custom-edit-canvas');
+                if (!this.canvas) return;
+                
+                const rect = this.canvas.parentElement.getBoundingClientRect();
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
+                this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
+                
+                this.count = 30;
+                this.maxDist = 2.2;
+                this.progress = 0;
+                
+                this.startShape = null;
+                this.endShape = null;
+                
+                this.isDraggingPoint = false;
+                this.selectedPoint = -1;
+                this.raycaster = new THREE.Raycaster();
+                this.mouse = new THREE.Vector2();
+                this.dragPlane = new THREE.Plane();
+                
+                this.init(rect);
+            }
+            
+            init(rect) {
+                this.renderer.setSize(rect.width, rect.height);
+                this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+                
+                // Add orbit controls
+                addOrbitControls(this);
+                
+                // Override checkEditClick to handle Ctrl+click for point editing
+                this.checkEditClick = (e) => {
+                    if (!e.ctrlKey && !e.metaKey) return false;
+                    
+                    const pos = this.getClientPos(e);
+                    const rect = this.canvas.getBoundingClientRect();
+                    this.mouse.x = ((pos.x - rect.left) / rect.width) * 2 - 1;
+                    this.mouse.y = -((pos.y - rect.top) / rect.height) * 2 + 1;
+                    
+                    this.raycaster.setFromCamera(this.mouse, this.camera);
+                    const hits = this.raycaster.intersectObjects(this.meshes);
+                    
+                    if (hits.length > 0) {
+                        this.selectedPoint = this.meshes.indexOf(hits[0].object);
+                        this.isDraggingPoint = true;
+                        
+                        // Set drag plane perpendicular to camera
+                        const cameraDir = new THREE.Vector3();
+                        this.camera.getWorldDirection(cameraDir);
+                        this.dragPlane.setFromNormalAndCoplanarPoint(
+                            cameraDir.negate(),
+                            this.positions[this.selectedPoint]
+                        );
+                        
+                        this.meshes[this.selectedPoint].material = this.meshes[this.selectedPoint].userData.hoverMat;
+                        return true;
+                    }
+                    return false;
+                };
+                
+                this.bindOrbitEvents();
+                this.bindEditEvents();
+                
+                this.positions = generateShape('sphere', this.count);
+                
+                const geo = new THREE.SphereGeometry(0.1, 12, 12);
+                const mat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+                const hoverMat = new THREE.MeshBasicMaterial({ color: 0xff00aa });
+                
+                this.meshes = this.positions.map(pos => {
+                    const m = new THREE.Mesh(geo, mat.clone());
+                    m.position.copy(pos);
+                    m.userData.originalMat = m.material;
+                    m.userData.hoverMat = hoverMat;
+                    this.scene.add(m);
+                    return m;
+                });
+                
+                const lineMat = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.4 });
+                this.lineData = [];
+                
+                for (let i = 0; i < this.count; i++) {
+                    for (let j = i + 1; j < this.count; j++) {
+                        const lg = new THREE.BufferGeometry();
+                        lg.setAttribute('position', new THREE.Float32BufferAttribute([0,0,0,0,0,0], 3));
+                        const line = new THREE.Line(lg, lineMat.clone());
+                        line.visible = false;
+                        this.lineData.push({ line, i, j });
+                        this.scene.add(line);
+                    }
+                }
+                
+                this.updateLines();
+                this.animate();
+            }
+            
+            bindEditEvents() {
+                // Point dragging (with Ctrl held)
+                this.canvas.addEventListener('mousemove', e => {
+                    if (this.isDraggingPoint && this.selectedPoint >= 0) {
+                        const rect = this.canvas.getBoundingClientRect();
+                        this.mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                        this.mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                        
+                        this.raycaster.setFromCamera(this.mouse, this.camera);
+                        const intersect = new THREE.Vector3();
+                        this.raycaster.ray.intersectPlane(this.dragPlane, intersect);
+                        
+                        if (intersect) {
+                            this.positions[this.selectedPoint].copy(intersect);
+                            this.meshes[this.selectedPoint].position.copy(intersect);
+                            this.updateLines();
+                        }
+                    } else if (!this.isOrbiting) {
+                        // Hover highlight
+                        const rect = this.canvas.getBoundingClientRect();
+                        this.mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                        this.mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                        
+                        this.raycaster.setFromCamera(this.mouse, this.camera);
+                        const hits = this.raycaster.intersectObjects(this.meshes);
+                        
+                        this.meshes.forEach(m => m.material = m.userData.originalMat);
+                        if (hits.length > 0) {
+                            hits[0].object.material = hits[0].object.userData.hoverMat;
+                        }
+                    }
+                });
+                
+                this.canvas.addEventListener('mouseup', () => {
+                    if (this.selectedPoint >= 0) {
+                        this.meshes[this.selectedPoint].material = this.meshes[this.selectedPoint].userData.originalMat;
+                    }
+                    this.isDraggingPoint = false;
+                    this.selectedPoint = -1;
+                });
+                
+                // Capture buttons
+                document.getElementById('capture-start')?.addEventListener('click', () => {
+                    this.startShape = this.positions.map(p => p.clone());
+                    document.getElementById('capture-start').classList.add('captured');
+                    this.updateStatus();
+                });
+                
+                document.getElementById('capture-end')?.addEventListener('click', () => {
+                    this.endShape = this.positions.map(p => p.clone());
+                    document.getElementById('capture-end').classList.add('captured');
+                    this.updateStatus();
+                });
+                
+                // Morph slider
+                const slider = document.getElementById('custom-morph-slider');
+                const valueEl = document.getElementById('custom-morph-value');
+                slider?.addEventListener('input', e => {
+                    this.progress = parseInt(e.target.value) / 100;
+                    valueEl.textContent = e.target.value + '%';
+                    this.applyMorph();
+                });
+                
+                addEventListener('resize', () => {
+                    const r = this.canvas.parentElement.getBoundingClientRect();
+                    this.renderer.setSize(r.width, r.height);
+                });
+            }
+            
+            updateStatus() {
+                const status = document.getElementById('custom-status');
+                if (!status) return;
+                
+                if (this.startShape && this.endShape) {
+                    status.textContent = '✓ Both shapes captured! Drag the slider to morph';
+                    status.classList.add('ready');
+                } else if (this.startShape) {
+                    status.textContent = '✓ Start captured - Now edit & capture End shape';
+                    status.classList.remove('ready');
+                } else if (this.endShape) {
+                    status.textContent = '✓ End captured - Now edit & capture Start shape';
+                    status.classList.remove('ready');
+                } else {
+                    status.textContent = 'Ctrl+click points to edit, drag to rotate';
+                    status.classList.remove('ready');
+                }
+            }
+            
+            applyMorph() {
+                if (!this.startShape || !this.endShape) return;
+                
+                const t = this.progress;
+                const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+                
+                for (let i = 0; i < this.count; i++) {
+                    this.positions[i].lerpVectors(this.startShape[i], this.endShape[i], eased);
+                    this.meshes[i].position.copy(this.positions[i]);
+                }
+                
+                this.updateLines();
+            }
+            
+            updateLines() {
+                for (const { line, i, j } of this.lineData) {
+                    const p1 = this.positions[i];
+                    const p2 = this.positions[j];
+                    const dist = p1.distanceTo(p2);
+                    
+                    if (dist < this.maxDist) {
+                        line.visible = true;
+                        const pos = line.geometry.attributes.position.array;
+                        pos[0] = p1.x; pos[1] = p1.y; pos[2] = p1.z;
+                        pos[3] = p2.x; pos[4] = p2.y; pos[5] = p2.z;
+                        line.geometry.attributes.position.needsUpdate = true;
+                        line.material.opacity = 0.5 * (1 - dist / this.maxDist);
+                    } else {
+                        line.visible = false;
+                    }
+                }
+            }
+            
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                
+                // Gentle pulsing
+                const time = Date.now() * 0.002;
+                for (let i = 0; i < this.meshes.length; i++) {
+                    if (i !== this.selectedPoint) {
+                        const scale = 0.9 + Math.sin(time + i * 0.3) * 0.15;
+                        this.meshes[i].scale.setScalar(scale);
+                    }
+                }
+                
+                // No auto-rotation for edit demo - user controls rotation
+                
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+        
+        // ========================================
+        // SCROLL ANIMATIONS
+        // ========================================
+        
+        function initScrollAnimations() {
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+            }, { threshold: 0.1 });
+            
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+        
+        function initNavScroll() {
+            addEventListener('scroll', () => {
+                document.getElementById('nav').classList.toggle('scrolled', scrollY > 50);
+            }, { passive: true });
+        }
+        
+        // ========================================
+        // INIT
+        // ========================================
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            new BackgroundPlexus();
+            new HeroDemo();
+            new MorphDemo();
+            new CustomEditDemo();
+            initScrollAnimations();
+            initNavScroll();
+        });
+    </script>
+</body>
+</html>
